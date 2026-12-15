@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscal Media Centre — Portal Terintegrasi BBMKG I</title>
+    <!-- Favicon menggunakan logo bulat Inscal -->
+    <link rel="icon" type="image/png" href="inscalbulat.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk & Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            dark: '#050811',
+                            card: 'rgba(13, 19, 38, 0.65)',
+                            cyan: '#00f0ff',
+                            purple: '#8b5cf6',
+                            blue: '#0284c7',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 8s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Artistic & Cyber Styling */
+        body {
+            background-color: #050811;
+            color: #f8fafc;
+            overflow-x: hidden;
+            selection-background-color: rgba(0, 240, 255, 0.3);
+        }
+
+        /* Futuristic Perspective Grid Floor */
+        .cyber-grid {
+            background-size: 50px 50px;
+            background-image: 
+                linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(139, 92, 246, 0.04) 1px, transparent 1px);
+            mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 40%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 40%, transparent 100%);
+        }
+
+        /* Glassmorphism Card with 3D Tilt & Neon Border */
+        .glass-card {
+            background: linear-gradient(145deg, rgba(17, 25, 48, 0.75) 0%, rgba(9, 13, 28, 0.85) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+            transform-style: preserve-3d;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(0, 240, 255, 0.45);
+            box-shadow: 0 25px 50px -12px rgba(0, 240, 255, 0.15), 0 0 20px rgba(139, 92, 246, 0.15);
+        }
+
+        /* Artistic Aurora Glow Orbs */
+        .aurora-orb-1 {
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.18) 0%, rgba(2, 132, 199, 0.05) 50%, transparent 70%);
+            filter: blur(60px);
+        }
+        .aurora-orb-2 {
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, rgba(59, 130, 246, 0.05) 50%, transparent 70%);
+            filter: blur(70px);
+        }
+
+        /* Glowing Text Gradient */
+        .text-gradient-cyber {
+            background: linear-gradient(135deg, #ffffff 10%, #00f0ff 55%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050811;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00f0ff;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative antialiased">
+
+    <!-- Background Interactive Particle Canvas -->
+    <canvas id="particle-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Artistic Aurora Mesh & Cyber Grid Overlay -->
+    <div class="fixed inset-0 cyber-grid pointer-events-none z-0"></div>
+    <div class="fixed -top-32 -left-32 w-[500px] h-[500px] rounded-full aurora-orb-1 animate-pulse-slow pointer-events-none z-0"></div>
+    <div class="fixed top-1/3 -right-32 w-[550px] h-[550px] rounded-full aurora-orb-2 animate-float pointer-events-none z-0"></div>
+
+    <!-- Top Navigation / Status Telemetry Bar -->
+    <header class="relative z-10 w-full border-b border-white/10 bg-[#050811]/70 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <!-- Brand Emblem -->
+            <div class="flex items-center gap-3.5 group cursor-default">
+                <div class="relative flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#1C2A44] p-0.5 ring-1 ring-cyan-400/50 shadow-[0_0_18px_rgba(0,240,255,0.28)] group-hover:ring-red-400/60 group-hover:shadow-[0_0_24px_rgba(239,68,68,0.35)] group-hover:scale-105 transition-all duration-300 overflow-hidden shrink-0">
+                    <img 
+                        src="inscalbulat.png" 
+                        alt="Logo INSCAL BBMKG I" 
+                        class="w-full h-full object-cover rounded-full"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    />
+                    <!-- Fallback SVG identik dengan inscalbulat.png jika file lokal belum terbaca -->
+                    <div class="hidden w-full h-full rounded-full bg-[#1C2A44] items-center justify-center">
+                        <svg viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
+                            <circle cx="50" cy="50" r="50" fill="#1C2A44"/>
+                            <path d="M18 46 C20 56, 26 56, 30 49 C34 42, 39 42, 43 50 C47 57, 51 57, 55 48" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round"/>
+                            <path d="M62 47 C56 44, 53 53, 59 56 C64 58, 68 45, 74 45 C80 45, 82 56, 86 55 C89 54, 89 43, 89 36" fill="none" stroke="#EF232A" stroke-width="4.2" stroke-linecap="round"/>
+                            <circle cx="73" cy="54" r="2.6" fill="#EF232A"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <span class="font-display font-bold text-sm sm:text-base tracking-wider uppercase text-white block leading-none">
+                        INSCAL <span class="text-cyan-400">HUB</span>
+                    </span>
+                    <span class="font-mono text-[10px] sm:text-xs text-slate-400 tracking-widest uppercase">
+                        BBMKG I INTEGRATED GATEWAY
+                    </span>
+                </div>
+            </div>
+
+            <!-- Live System Telemetry & Digital Clock -->
+            <div class="flex items-center gap-3 sm:gap-6 ml-auto">
+                <!-- Status Badge -->
+                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span class="font-mono text-xs text-emerald-300 tracking-wide">SISTEM AKTIF • 4 NODE</span>
+                </div>
+
+                <!-- Real-Time Digital Clock -->
+                <div class="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10">
+                    <i data-lucide="clock" class="w-4 h-4 text-cyan-400"></i>
+                    <div class="text-right">
+                        <div id="live-clock" class="font-mono text-xs sm:text-sm font-bold text-white tracking-wider">00:00:00 WIB</div>
+                        <div id="live-date" class="font-mono text-[10px] text-slate-400 hidden sm:block">Memuat tanggal...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Portal Content -->
+    <main class="relative z-10 flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        
+        <!-- Hero Header Section -->
+        <section class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 font-mono text-xs tracking-widest uppercase mb-5 shadow-[0_0_20px_rgba(0,240,255,0.15)]">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Portal Aplikasi Terpadu & Media Centre</span>
+            </div>
+
+            <h1 class="font-display font-bold text-4xl sm:text-5xl md:text-6xl tracking-tight uppercase mb-4 text-gradient-cyber drop-shadow-sm">
+                INSCAL MEDIA CENTRE
+            </h1>
+
+            <p class="text-slate-300/90 text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
+                Pusat kendali akses cepat layanan digital, pelaporan operasional, dan sistem informasi terintegrasi BBMKG I dalam satu ekosistem futuristik.
+            </p>
+
+            <!-- Search & Quick Filter Bar -->
+            <div class="mt-8 max-w-xl mx-auto">
+                <div class="relative group">
+                    <div class="absolute -inset-0.5 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-500"></div>
+                    <div class="relative flex items-center bg-[#0b1021]/90 border border-white/15 rounded-2xl px-4 py-3 shadow-xl">
+                        <i data-lucide="search" class="w-5 h-5 text-cyan-400 mr-3 shrink-0"></i>
+                        <input 
+                            type="text" 
+                            id="search-input" 
+                            placeholder="Cari nama aplikasi, kode layanan, atau deskripsi (misal: SITAI, SIKUD, FORM)..." 
+                            class="w-full bg-transparent text-sm sm:text-base text-white placeholder-slate-400 focus:outline-none"
+                            autocomplete="off"
+                        />
+                        <button 
+                            id="clear-search" 
+                            class="hidden text-slate-400 hover:text-white p-1 rounded-lg transition"
+                            title="Hapus pencarian"
+                        >
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Filter Pills -->
+                <div class="flex flex-wrap items-center justify-center gap-2 mt-4" id="filter-pills">
+                    <button data-filter="all" class="filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 transition">
+                        Semua Aplikasi (4)
+                    </button>
+                    <button data-filter="sistem" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-slate-300 border border-white/10 hover:border-white/25 transition">
+                        Sistem Informasi (3)
+                    </button>
+                    <button data-filter="administrasi" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-slate-300 border border-white/10 hover:border-white/25 transition">
+                        Formulir & Layanan (1)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Application Cards Grid -->
+        <section aria-label="Daftar Aplikasi BBMKG I">
+            <div id="apps-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+                <!-- Cards rendered dynamically via JavaScript for clean state management -->
+            </div>
+
+            <!-- Empty State when Search has no match -->
+            <div id="empty-state" class="hidden text-center py-16 px-4 glass-card rounded-3xl max-w-lg mx-auto">
+                <div class="w-14 h-14 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="search-x" class="w-7 h-7 text-purple-400"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-white mb-1">Aplikasi Tidak Ditemukan</h3>
+                <p class="text-sm text-slate-400 mb-5">Tidak ada modul aplikasi yang cocok dengan kata kunci pencarian Anda.</p>
+                <button id="reset-filter-btn" class="px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/40 text-xs font-semibold transition">
+                    Tampilkan Semua Aplikasi
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Futuristic Footer -->
+    <footer class="relative z-10 border-t border-white/10 bg-[#050811]/80 backdrop-blur-md mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                <span class="font-display font-semibold text-slate-200 tracking-wide">INSCAL MEDIA CENTRE</span>
+                <span>— Portal Digital BBMKG I</span>
+            </div>
+            <div class="font-mono text-[11px] text-slate-500">
+                SECURE GATEWAY • ENCRYPTED REDIRECTS
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Toast Notification for Copy Link -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- Hidden textarea fallback for reliable clipboard copying inside iframes -->
+    <textarea id="clipboard-helper" class="fixed -top-96 -left-96 opacity-0" readonly></textarea>
+
+    <script>
+        /**
+         * Data Konfigurasi 4 Aplikasi BBMKG I
+         */
+        const APPS_DATA = [
+            {
+                id: 'sitai-lk435',
+                code: 'MOD-01',
+                name: 'SITAI LK435',
+                category: 'sistem',
+                categoryLabel: 'Sistem Informasi',
+                url: 'https://link.bmkg.go.id/sitailk435',
+                description: 'Sistem Informasi Tracking Audit Internal LK435',
+                icon: 'clipboard-check',
+                accent: 'cyan',
+                tags: ['Audit', 'LK435']
+            },
+            {
+                id: 'sikud-lk435',
+                code: 'MOD-02',
+                name: 'SIKUD LK435',
+                category: 'sistem',
+                categoryLabel: 'Sistem Informasi',
+                url: 'https://link.bmkg.go.id/sikudlk435',
+                description: 'Sistem Informasi Kaji Ulang Dokumen LK435',
+                icon: 'file-search',
+                accent: 'purple',
+                tags: ['KUD', 'Usulan', 'LK435']
+            },
+            {
+                id: 'form-lk435',
+                code: 'MOD-03',
+                name: 'FORM LK435',
+                category: 'administrasi',
+                categoryLabel: 'Formulir & Layanan',
+                url: 'https://link.bmkg.go.id/form435',
+                description: 'Pengisian Formulir LK435',
+                icon: 'file-pen',
+                accent: 'emerald',
+                tags: ['Form', 'LK435']
+            },
+            {
+                id: 'sikat-lk435',
+                code: 'MOD-04',
+                name: 'SIKAT LK435',
+                category: 'sistem',
+                categoryLabel: 'Sistem Informasi',
+                url: 'https://link.bmkg.go.id/sikat435',
+                description: 'Sistem Informasi Kalibrasi Tipping Bucket LK435',
+                icon: 'cloud-rain',
+                accent: 'amber',
+                tags: ['Kalibrasi', 'LK435']
+            }
+        ];
+
+        // State Aplikasi
+        let currentFilter = 'all';
+        let currentSearch = '';
+
+        /**
+         * Helper untuk merender ulang ikon Lucide secara aman
+         */
+        function refreshIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            } catch (err) {
+                console.warn('Lucide icon refresh skipped:', err);
+            }
+        }
+
+        /**
+         * Menampilkan Notifikasi Toast Futuristik
+         */
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const isError = type === 'error';
+            const borderColor = isError ? 'border-rose-500/40' : 'border-cyan-400/40';
+            const iconColor = isError ? 'text-rose-400' : 'text-cyan-400';
+            const iconName = isError ? 'alert-circle' : 'check-circle-2';
+
+            toast.className = `pointer-events-auto flex items-start gap-3 px-4 py-3.5 rounded-2xl bg-[#0d1326]/95 backdrop-blur-xl border ${borderColor} shadow-[0_15px_35px_rgba(0,0,0,0.6)] max-w-xs sm:max-w-sm transform translate-y-4 opacity-0 transition-all duration-300`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-5 h-5 ${iconColor} shrink-0 mt-0.5"></i>
+                <div class="min-w-0 flex-1">
+                    <div class="font-display font-bold text-xs sm:text-sm text-white tracking-wide">${title}</div>
+                    <div class="text-xs text-slate-300 mt-0.5 break-all">${message}</div>
+                </div>
+            `;
+
+            container.appendChild(toast);
+            refreshIcons();
+
+            // Animasi masuk
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            // Hapus otomatis setelah 3.2 detik
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 3200);
+        }
+
+        /**
+         * Salin Tautan ke Clipboard dengan Fallback aman untuk iFrame/Sandbox
+         */
+        async function copyAppLink(url, appName) {
+            let copied = false;
+
+            // 1. Coba Clipboard API modern terlebih dahulu jika tersedia
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(url);
+                    copied = true;
+                }
+            } catch (err) {
+                copied = false;
+            }
+
+            // 2. Fallback menggunakan document.execCommand('copy') untuk lingkungan iframe/sandbox
+            if (!copied) {
+                try {
+                    const helper = document.getElementById('clipboard-helper');
+                    if (helper) {
+                        helper.value = url;
+                        helper.removeAttribute('readonly');
+                        helper.select();
+                        helper.setSelectionRange(0, 99999);
+                        copied = document.execCommand('copy');
+                        helper.setAttribute('readonly', 'true');
+                        window.getSelection()?.removeAllRanges();
+                    }
+                } catch (fallbackErr) {
+                    copied = false;
+                }
+            }
+
+            if (copied) {
+                showToast(`Tautan ${appName} Disalin`, url, 'success');
+            } else {
+                showToast('Gagal Menyalin Otomatis', `Silakan salin manual: ${url}`, 'error');
+            }
+        }
+
+        /**
+         * Mendapatkan kelas styling aksen berdasarkan tema kartu
+         */
+        function getAccentStyles(accent) {
+            const styles = {
+                cyan: {
+                    badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30',
+                    iconBox: 'from-cyan-500/20 to-blue-600/20 border-cyan-400/40 text-cyan-300 shadow-[0_0_20px_rgba(0,240,255,0.2)]',
+                    btn: 'from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 shadow-[0_0_20px_rgba(0,240,255,0.3)]',
+                    glow: 'group-hover:text-cyan-300'
+                },
+                purple: {
+                    badge: 'bg-purple-500/15 text-purple-300 border-purple-400/30',
+                    iconBox: 'from-purple-500/20 to-indigo-600/20 border-purple-400/40 text-purple-300 shadow-[0_0_20px_rgba(139,92,246,0.2)]',
+                    btn: 'from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white shadow-[0_0_20px_rgba(139,92,246,0.3)]',
+                    glow: 'group-hover:text-purple-300'
+                },
+                emerald: {
+                    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+                    iconBox: 'from-emerald-500/20 to-teal-600/20 border-emerald-400/40 text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.2)]',
+                    btn: 'from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.3)]',
+                    glow: 'group-hover:text-emerald-300'
+                },
+                amber: {
+                    badge: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+                    iconBox: 'from-amber-500/20 to-orange-600/20 border-amber-400/40 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.2)]',
+                    btn: 'from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-[0_0_20px_rgba(245,158,11,0.3)]',
+                    glow: 'group-hover:text-amber-300'
+                }
+            };
+            return styles[accent] || styles.cyan;
+        }
+
+        /**
+         * Render Kartu Aplikasi ke DOM
+         */
+        function renderApps() {
+            const grid = document.getElementById('apps-grid');
+            const emptyState = document.getElementById('empty-state');
+            if (!grid || !emptyState) return;
+
+            const query = currentSearch.trim().toLowerCase();
+
+            const filteredApps = APPS_DATA.filter(app => {
+                const matchesCategory = currentFilter === 'all' || app.category === currentFilter;
+                const matchesQuery = !query ||
+                    app.name.toLowerCase().includes(query) ||
+                    app.code.toLowerCase().includes(query) ||
+                    app.description.toLowerCase().includes(query) ||
+                    app.url.toLowerCase().includes(query) ||
+                    app.tags.some(tag => tag.toLowerCase().includes(query));
+
+                return matchesCategory && matchesQuery;
+            });
+
+            if (filteredApps.length === 0) {
+                grid.innerHTML = '';
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                refreshIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.classList.remove('hidden');
+
+            grid.innerHTML = filteredApps.map(app => {
+                const theme = getAccentStyles(app.accent);
+                const tagsHtml = app.tags.map(tag => `
+                    <span class="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 font-mono text-[11px] text-slate-300">
+                        #${tag}
+                    </span>
+                `).join('');
+
+                return `
+                    <article class="glass-card tilt-card group relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between overflow-hidden">
+                        <!-- Subtle Top Light Line -->
+                        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+
+                        <div>
+                            <!-- Card Header -->
+                            <div class="flex items-start justify-between gap-4 mb-5">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-13 h-13 p-3.5 rounded-2xl bg-gradient-to-br ${theme.iconBox} border flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                                        <i data-lucide="${app.icon}" class="w-6 h-6"></i>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <span class="font-mono text-[11px] font-bold tracking-wider text-slate-400">${app.code}</span>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${theme.badge}">
+                                                ${app.categoryLabel}
+                                            </span>
+                                        </div>
+                                        <h2 class="font-display font-bold text-xl sm:text-2xl text-white tracking-tight transition-colors ${theme.glow}">
+                                            ${app.name}
+                                        </h2>
+                                    </div>
+                                </div>
+
+                                <!-- Status Online Dot -->
+                                <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 shrink-0" title="Tautan Aktif">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    <span class="font-mono text-[10px] text-slate-300 uppercase">Online</span>
+                                </div>
+                            </div>
+
+                            <!-- Description -->
+                            <p class="text-slate-300/90 text-sm leading-relaxed mb-5">
+                                ${app.description}
+                            </p>
+
+                            <!-- Tags -->
+                            <div class="flex flex-wrap gap-2 mb-6">
+                                ${tagsHtml}
+                            </div>
+                        </div>
+
+                        <!-- URL Preview & Action Buttons -->
+                        <div class="pt-4 border-t border-white/10 space-y-3">
+                            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/30 border border-white/5 font-mono text-xs text-slate-400">
+                                <span class="truncate select-all">${app.url}</span>
+                                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                            </div>
+
+                            <div class="flex items-center gap-3">
+                                <a 
+                                    href="${app.url}" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r ${theme.btn} font-display font-bold text-sm tracking-wide transition-all duration-200 active:scale-[0.98]"
+                                >
+                                    <span>Buka Aplikasi</span>
+                                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                                </a>
+
+                                <button 
+                                    type="button"
+                                    data-copy-url="${app.url}"
+                                    data-app-name="${app.name}"
+                                    class="copy-btn inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 border border-white/10 hover:border-cyan-400/40 text-sm font-medium transition-all duration-200 active:scale-[0.97]"
+                                    title="Salin tautan ${app.name}"
+                                >
+                                    <i data-lucide="copy" class="w-4 h-4 text-cyan-400"></i>
+                                    <span class="hidden sm:inline">Salin</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            refreshIcons();
+            attachCardInteractions();
+        }
+
+        /**
+         * Efek Tilt 3D Interaktif yang Aman pada Desktop (Non-Touch) & Event Salin
+         */
+        function attachCardInteractions() {
+            // Event delegasi / listener tombol salin
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const url = btn.getAttribute('data-copy-url');
+                    const name = btn.getAttribute('data-app-name');
+                    if (url) {
+                        copyAppLink(url, name || 'Aplikasi');
+                    }
+                });
+            });
+
+            // Efek 3D Tilt hanya untuk perangkat dengan pointer halus (mouse/desktop)
+            const supportsHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            if (!supportsHover) return;
+
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    if (!rect.width || !rect.height) return;
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    const rotateX = ((y - centerY) / centerY) * -4;
+                    const rotateY = ((x - centerX) / centerX) * 4;
+
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+                });
+            });
+        }
+
+        /**
+         * Jam Digital & Tanggal Real-Time (Zona Waktu WIB / Asia/Jakarta - BBMKG Wilayah I Medan)
+         */
+        function initLiveClock() {
+            const clockEl = document.getElementById('live-clock');
+            const dateEl = document.getElementById('live-date');
+            if (!clockEl) return;
+
+            function updateClock() {
+                try {
+                    const now = new Date();
+                    const timeFormatter = new Intl.DateTimeFormat('id-ID', {
+                        timeZone: 'Asia/Jakarta',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        hour12: false
+                    });
+                    const dateFormatter = new Intl.DateTimeFormat('id-ID', {
+                        timeZone: 'Asia/Jakarta',
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric'
+                    });
+
+                    const formattedTime = timeFormatter.format(now).replace(/\./g, ':');
+                    clockEl.textContent = `${formattedTime} WIB`;
+                    if (dateEl) {
+                        dateEl.textContent = dateFormatter.format(now);
+                    }
+                } catch (err) {
+                    const fallback = new Date();
+                    clockEl.textContent = fallback.toTimeString().slice(0, 8) + ' WIB';
+                }
+            }
+
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+
+        /**
+         * Animasi Jaringan Partikel Kosmik Interaktif (Aman terhadap Resize & Null Reference)
+         */
+        function initParticleNetwork() {
+            const canvas = document.getElementById('particle-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            let width = 0;
+            let height = 0;
+            let particles = [];
+            let animationFrameId = null;
+
+            function resizeCanvas() {
+                width = window.innerWidth || document.documentElement.clientWidth || 800;
+                height = window.innerHeight || document.documentElement.clientHeight || 600;
+                canvas.width = width;
+                canvas.height = height;
+
+                const count = Math.min(Math.floor((width * height) / 22000), 65);
+                particles = Array.from({ length: Math.max(count, 18) }, () => ({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: (Math.random() - 0.5) * 0.45,
+                    radius: Math.random() * 1.8 + 0.8,
+                    color: Math.random() > 0.5 ? 'rgba(0, 240, 255, 0.55)' : 'rgba(139, 92, 246, 0.55)'
+                }));
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.x < 0 || p.x > width) p.vx *= -1;
+                    if (p.y < 0 || p.y > height) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < 130) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(0, 240, 255, ${(1 - dist / 130) * 0.14})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                animationFrameId = requestAnimationFrame(draw);
+            }
+
+            resizeCanvas();
+            draw();
+
+            let resizeTimer = null;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+                    resizeCanvas();
+                    draw();
+                }, 150);
+            });
+        }
+
+        /**
+         * Inisialisasi Kontrol Pencarian & Filter Kategori
+         */
+        function initSearchAndFilters() {
+            const searchInput = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-search');
+            const resetBtn = document.getElementById('reset-filter-btn');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+
+            function updateFilterUI() {
+                filterBtns.forEach(btn => {
+                    const isActive = btn.getAttribute('data-filter') === currentFilter;
+                    if (isActive) {
+                        btn.className = 'filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 transition';
+                    } else {
+                        btn.className = 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-slate-300 border border-white/10 hover:border-white/25 transition';
+                    }
+                });
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    currentSearch = e.target.value || '';
+                    if (clearBtn) {
+                        clearBtn.classList.toggle('hidden', currentSearch.length === 0);
+                    }
+                    renderApps();
+                });
+            }
+
+            if (clearBtn && searchInput) {
+                clearBtn.addEventListener('click', () => {
+                    searchInput.value = '';
+                    currentSearch = '';
+                    clearBtn.classList.add('hidden');
+                    searchInput.focus();
+                    renderApps();
+                });
+            }
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentFilter = btn.getAttribute('data-filter') || 'all';
+                    updateFilterUI();
+                    renderApps();
+                });
+            });
+
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    currentFilter = 'all';
+                    currentSearch = '';
+                    if (searchInput) searchInput.value = '';
+                    if (clearBtn) clearBtn.classList.add('hidden');
+                    updateFilterUI();
+                    renderApps();
+                });
+            }
+        }
+
+        // Jalankan seluruh modul setelah DOM siap sepenuhnya
+        window.addEventListener('DOMContentLoaded', () => {
+            refreshIcons();
+            initLiveClock();
+            initParticleNetwork();
+            initSearchAndFilters();
+            renderApps();
+        });
+    </script>
+</body>
+</html>
